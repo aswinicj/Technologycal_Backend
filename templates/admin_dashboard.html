@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Technologycal — Admin Dashboard</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', sans-serif; background: #f4f6fb; color: #1e1e2f; }
+
+    .header {
+      background: #fff;
+      padding: 18px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+      position: sticky; top: 0; z-index: 100;
+    }
+    .header-logo { display: flex; align-items: center; gap: 10px; }
+    .header-logo h2 { font-size: 20px; font-weight: 700; }
+    .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+    .dot-blue { background: #4f46e5; }
+    .dot-purple { background: #a855f7; }
+
+    .header-actions { display: flex; gap: 12px; align-items: center; }
+
+    .admin-user {
+      font-size: 14px; font-weight: 600; color: #4f46e5;
+      background: #ede9fe; padding: 8px 16px; border-radius: 8px;
+    }
+
+    .refresh-btn {
+      background: #4f46e5; color: #fff; border: none;
+      padding: 10px 22px; border-radius: 8px; cursor: pointer;
+      font-size: 14px; font-weight: 600;
+    }
+    .refresh-btn:hover { background: #4338ca; }
+
+    .logout-btn {
+      background: #fee2e2; color: #991b1b; border: none;
+      padding: 10px 22px; border-radius: 8px; cursor: pointer;
+      font-size: 14px; font-weight: 600; transition: background 0.2s;
+    }
+    .logout-btn:hover { background: #fca5a5; }
+
+    .main { padding: 32px; max-width: 1400px; margin: auto; }
+
+    .stats { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; margin-bottom: 32px; }
+    .stat-card {
+      background: #fff; border-radius: 14px; padding: 22px; text-align: center;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.07); border-top: 4px solid transparent;
+    }
+    .stat-card.blue   { border-top-color: #4f46e5; }
+    .stat-card.purple { border-top-color: #a855f7; }
+    .stat-card.orange { border-top-color: #f59e0b; }
+    .stat-card.pink   { border-top-color: #ec4899; }
+    .stat-card h3 { font-size: 36px; font-weight: 800; margin-bottom: 6px; }
+    .stat-card p  { font-size: 13px; color: #6b7280; }
+
+    .tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+    .tab-btn {
+      padding: 10px 20px; border-radius: 8px; border: 2px solid #e5e7eb;
+      background: #fff; font-size: 13px; font-weight: 600; cursor: pointer;
+      color: #6b7280; transition: all 0.2s;
+    }
+    .tab-btn.active { background: #4f46e5; color: #fff; border-color: #4f46e5; }
+    .tab-btn:hover:not(.active) { border-color: #4f46e5; color: #4f46e5; }
+
+    .table-wrapper {
+      background: #fff; border-radius: 14px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.07); overflow-x: auto;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    thead tr { background: #f9fafb; }
+    th { padding: 14px 16px; text-align: left; font-weight: 700; color: #374151; border-bottom: 2px solid #e5e7eb; }
+    td { padding: 13px 16px; color: #4b5563; border-bottom: 1px solid #f3f4f6; vertical-align: top; }
+    tbody tr:hover { background: #f9fafb; }
+
+    .badge-job     { background: #ede9fe; color: #5b21b6; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+    .badge-active  { background: #d1fae5; color: #065f46; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+    .badge-inactive{ background: #fee2e2; color: #991b1b; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+    .badge-plan    { background: #fef3c7; color: #92400e; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+    .badge-user    { background: #e0f2fe; color: #075985; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+
+    .msg-cell { max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .no-data { text-align: center; color: #9ca3af; padding: 40px; font-size: 15px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ADD JOB FORM */
+    .add-job-form {
+      background: #fff; border-radius: 14px; padding: 28px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.07); margin-bottom: 24px;
+    }
+    .add-job-form h3 {
+      font-size: 18px; font-weight: 700; margin-bottom: 20px;
+      color: #1e1e2f; border-bottom: 2px solid #f3f4f6; padding-bottom: 12px;
+    }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group label { font-size: 13px; font-weight: 600; color: #374151; }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      padding: 10px 14px; border: 2px solid #e5e7eb; border-radius: 8px;
+      font-size: 14px; font-family: 'Segoe UI', sans-serif;
+      color: #1e1e2f; outline: none; transition: border 0.2s;
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus { border-color: #4f46e5; }
+    .form-group textarea { resize: vertical; min-height: 80px; }
+    .form-full { grid-column: 1 / -1; }
+    .form-actions { display: flex; gap: 12px; align-items: center; margin-top: 4px; }
+    .btn-save {
+      background: #4f46e5; color: #fff; border: none;
+      padding: 12px 28px; border-radius: 8px; cursor: pointer;
+      font-size: 14px; font-weight: 600;
+    }
+    .btn-save:hover { background: #4338ca; }
+    .btn-reset {
+      background: #f3f4f6; color: #374151; border: none;
+      padding: 12px 20px; border-radius: 8px; cursor: pointer;
+      font-size: 14px; font-weight: 600;
+    }
+    .form-msg { font-size: 14px; font-weight: 600; }
+    .form-msg.success { color: #10b981; }
+    .form-msg.error   { color: #ef4444; }
+
+    .delete-btn {
+      background: #fee2e2; color: #991b1b; border: none;
+      padding: 4px 10px; border-radius: 6px; cursor: pointer;
+      font-size: 12px; font-weight: 600;
+    }
+    .delete-btn:hover { background: #fca5a5; }
+
+    @media(max-width:1024px){ .stats { grid-template-columns: repeat(2,1fr); } }
+    @media(max-width:768px) {
+      .stats { grid-template-columns: repeat(2,1fr); }
+      .main { padding: 16px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .header { padding: 14px 16px; }
+      .admin-user { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <div style="display:none">{% csrf_token %}</div>
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-logo">
+      <span class="dot dot-blue"></span>
+      <span class="dot dot-purple"></span>
+      <h2>Technologycal — Admin Dashboard</h2>
+    </div>
+    <div class="header-actions">
+    
+      <button class="refresh-btn" onclick="location.reload()">🔄 Refresh</button>
+      <button class="logout-btn" onclick="handleLogout()">🚪 Logout</button>
+    </div>
+  </div>
+
+  <div class="main">
+
+    <!-- STATS -->
+    <div class="stats">
+      <div class="stat-card blue"><h3>{{ app_count }}</h3><p>Job Applications</p></div>
+      <div class="stat-card purple"><h3>{{ contact_count }}</h3><p>Contact Messages</p></div>
+      <div class="stat-card orange"><h3>{{ job_count }}</h3><p>Active Jobs</p></div>
+      <div class="stat-card pink"><h3>{{ order_count }}</h3><p>Plan Orders</p></div>
+    </div>
+
+    <!-- TABS -->
+    <div class="tabs">
+      <button class="tab-btn active" onclick="showTab('applications',this)">📋 Applications ({{ app_count }})</button>
+      <button class="tab-btn" onclick="showTab('contacts',this)">✉️ Contacts ({{ contact_count }})</button>
+      <button class="tab-btn" onclick="showTab('jobs',this)">💼 Jobs ({{ job_count }})</button>
+      <button class="tab-btn" onclick="showTab('orders',this)">🛒 Orders ({{ order_count }})</button>
+    </div>
+
+    <!-- APPLICATIONS -->
+    <div id="applications" class="tab-panel active">
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr><th>#</th><th>Name</th><th>Email</th><th>Phone</th><th>Job Title</th><th>Message</th><th>Applied At</th></tr>
+          </thead>
+          <tbody>
+            {% if applications %}
+              {% for app in applications %}
+              <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ app.name }}</td>
+                <td>{{ app.email }}</td>
+                <td>{{ app.phone|default:"-" }}</td>
+                <td><span class="badge-job">{{ app.job_title }}</span></td>
+                <td class="msg-cell">{{ app.message|default:"-" }}</td>
+                <td>{{ app.applied_at|date:"d M Y, H:i" }}</td>
+              </tr>
+              {% endfor %}
+            {% else %}
+              <tr><td colspan="7" class="no-data">🗂️ No applications yet</td></tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- CONTACTS -->
+    <div id="contacts" class="tab-panel">
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr><th>#</th><th>Name</th><th>Email</th><th>Company</th><th>Subject</th><th>Message</th><th>Sent At</th></tr>
+          </thead>
+          <tbody>
+            {% if contacts %}
+              {% for c in contacts %}
+              <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ c.full_name }}</td>
+                <td>{{ c.email }}</td>
+                <td>{{ c.company|default:"-" }}</td>
+                <td>{{ c.subject }}</td>
+                <td class="msg-cell">{{ c.message }}</td>
+                <td>{{ c.sent_at|date:"d M Y, H:i" }}</td>
+              </tr>
+              {% endfor %}
+            {% else %}
+              <tr><td colspan="7" class="no-data">✉️ No messages yet</td></tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- JOBS -->
+    <div id="jobs" class="tab-panel">
+
+      <!-- ADD JOB FORM -->
+      <div class="add-job-form">
+        <h3>➕ Add New Job</h3>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Job Title *</label>
+            <input type="text" id="job-title" placeholder="e.g. Frontend Developer" />
+          </div>
+          <div class="form-group">
+            <label>Location *</label>
+            <input type="text" id="job-location" placeholder="e.g. San Francisco, CA" />
+          </div>
+          <div class="form-group">
+            <label>Type *</label>
+            <select id="job-type">
+              <option value="">-- Select --</option>
+              <option value="Full Time">Full Time</option>
+              <option value="Part Time">Part Time</option>
+              <option value="Remote">Remote</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Category *</label>
+            <select id="job-category">
+              <option value="">-- Select --</option>
+              <option value="Marketing">Marketing</option>
+              <option value="Development">Development</option>
+              <option value="Product">Product</option>
+            </select>
+          </div>
+          <div class="form-group form-full">
+            <label>Description</label>
+            <textarea id="job-desc" placeholder="Job description..."></textarea>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn-save" onclick="addJob()">💾 Save Job</button>
+          <button class="btn-reset" onclick="resetForm()">✕ Reset</button>
+          <span class="form-msg" id="form-msg"></span>
+        </div>
+      </div>
+
+      <!-- JOBS TABLE -->
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr><th>#</th><th>Title</th><th>Category</th><th>Location</th><th>Type</th><th>Status</th><th>Delete</th></tr>
+          </thead>
+          <tbody id="jobs-tbody">
+            {% if jobs %}
+              {% for job in jobs %}
+              <tr id="job-row-{{ job.id }}">
+                <td>{{ forloop.counter }}</td>
+                <td>{{ job.title }}</td>
+                <td><span class="badge-job">{{ job.category }}</span></td>
+                <td>{{ job.location }}</td>
+                <td>{{ job.type }}</td>
+                <td>
+                  {% if job.is_active %}
+                    <span class="badge-active">✅ Active</span>
+                  {% else %}
+                    <span class="badge-inactive">❌ Inactive</span>
+                  {% endif %}
+                </td>
+                <td><button class="delete-btn" onclick="deleteJob({{ job.id }})">🗑 Delete</button></td>
+              </tr>
+              {% endfor %}
+            {% else %}
+              <tr><td colspan="7" class="no-data" id="no-jobs-msg">💼 No jobs yet — Add from form above</td></tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ORDERS -->
+    <div id="orders" class="tab-panel">
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>User Name</th>
+              <th>User Email</th>
+              <th>Plan</th>
+              <th>Price</th>
+              <th>Duration</th>
+              <th>Ordered At</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if orders %}
+              {% for order in orders %}
+              <tr>
+                <td>{{ forloop.counter }}</td>
+                <td><span class="badge-user">👤 {{ order.user_name|default:"Guest" }}</span></td>
+                <td>{{ order.user_email|default:"-" }}</td>
+                <td><span class="badge-plan">{{ order.plan_name }}</span></td>
+                <td>{{ order.price }}</td>
+                <td>{{ order.duration }}</td>
+                <td>{{ order.ordered_at|date:"d M Y, H:i" }}</td>
+              </tr>
+              {% endfor %}
+            {% else %}
+              <tr><td colspan="7" class="no-data">🛒 No orders yet</td></tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // ── CSRF ─────────────────────────────────────────────────
+    function getCookie(name) {
+      let cookieValue = null;
+      if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let cookie of cookies) {
+          cookie = cookie.trim();
+          if (cookie.startsWith(name + '=')) {
+            cookieValue = decodeURIComponent(cookie.slice(name.length + 1));
+            break;
+          }
+        }
+      }
+      return cookieValue;
+    }
+
+    // ── LOGOUT ────────────────────────────────────────────────
+    async function handleLogout() {
+      if (!confirm('Logout ')) return;
+      try {
+        await fetch('/api/logout/', {
+          method: 'POST',
+          headers: { 'X-CSRFToken': getCookie('csrftoken') }
+        });
+      } catch(e) {
+      
+      }
+      window.location.href = '/';
+    }
+
+    // ── TABS ──────────────────────────────────────────────────
+    function showTab(tabId, btn) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    // ── ADD JOB ───────────────────────────────────────────────
+    async function addJob() {
+      const title    = document.getElementById('job-title').value.trim();
+      const location = document.getElementById('job-location').value.trim();
+      const type     = document.getElementById('job-type').value;
+      const category = document.getElementById('job-category').value;
+      const desc     = document.getElementById('job-desc').value.trim();
+      const msg      = document.getElementById('form-msg');
+
+      if (!title || !location || !type || !category) {
+        msg.textContent = '❌ Title, Location, Type, Category required.';
+        msg.className = 'form-msg error';
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/jobs/add/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') },
+          body: JSON.stringify({ title, location, type, category, description: desc || 'Lorem Ipsum is simply dummy text.', is_active: true })
+        });
+
+        if (res.ok) {
+          const job = await res.json();
+          msg.textContent = '✅ Job added!';
+          msg.className = 'form-msg success';
+          resetForm();
+
+          const tbody = document.getElementById('jobs-tbody');
+          const noMsg = document.getElementById('no-jobs-msg');
+          if (noMsg) noMsg.closest('tr').remove();
+
+          const count = tbody.querySelectorAll('tr').length + 1;
+          const tr = document.createElement('tr');
+          tr.id = `job-row-${job.id}`;
+          tr.innerHTML = `
+            <td>${count}</td>
+            <td>${job.title}</td>
+            <td><span class="badge-job">${job.category}</span></td>
+            <td>${job.location}</td>
+            <td>${job.type}</td>
+            <td><span class="badge-active">✅ Active</span></td>
+            <td><button class="delete-btn" onclick="deleteJob(${job.id})">🗑 Delete</button></td>
+          `;
+          tbody.appendChild(tr);
+          setTimeout(() => { msg.textContent = ''; }, 3000);
+        } else {
+          const err = await res.json();
+          msg.textContent = '❌ ' + JSON.stringify(err);
+          msg.className = 'form-msg error';
+        }
+      } catch(e) {
+        msg.textContent = '❌ Server error.';
+        msg.className = 'form-msg error';
+      }
+    }
+
+    // ── DELETE JOB ────────────────────────────────────────────
+    async function deleteJob(id) {
+      if (!confirm('job delete')) return;
+      try {
+        const res = await fetch(`/api/jobs/delete/${id}/`, {
+          method: 'DELETE',
+          headers: { 'X-CSRFToken': getCookie('csrftoken') }
+        });
+        if (res.ok) {
+          const row = document.getElementById(`job-row-${id}`);
+          if (row) row.remove();
+        } else {
+          alert('Delete failed.');
+        }
+      } catch {
+        alert('Server error.');
+      }
+    }
+
+    // ── RESET FORM ────────────────────────────────────────────
+    function resetForm() {
+      ['job-title', 'job-location', 'job-desc'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('job-type').value = '';
+      document.getElementById('job-category').value = '';
+    }
+  </script>
+
+</body>
+</html>
